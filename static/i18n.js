@@ -137,6 +137,9 @@ const TO_EN = {
     "Никой (освен ако не сте влезли преди повече от 15 минути без действие).":
         "Nobody (unless you logged in more than 15 minutes ago without any action).",
     "Администрация: настройки": "Administration: settings", "Име на фирмата": "Company name",
+    "Месечна цел за продажби": "Monthly sales target", "Цел (€):": "Target (€):", "напр. 5000": "e.g. 5000",
+    "Сумата от продажби за един месец, към която се стремим. На таблото ще виждаме колко процента сме изпълнили.": "The monthly sales amount we aim for. The dashboard will show what percentage we have reached.",
+    "Целта трябва да е число, например 5000": "The target must be a number, e.g. 5000", "Целта трябва да е по-голяма от 0": "The target must be greater than 0",
     "Това име се показва горе вляво в менюто и в заглавието на раздела в браузъра.":
         "This name is shown at the top left of the menu and in the browser tab title.",
     // съобщения без променливи части
@@ -225,6 +228,7 @@ const PATTERNS = [
     [/^Паролата на „(.+)“ е сменена$/, m => "The password of “" + m[1] + "” was changed"],
     [/^„(.+)“ вече е (.+)$/, m => "“" + m[1] + "” is now " + t(m[2])],
     [/^Името на фирмата вече е „(.+)“$/, m => "The company name is now “" + m[1] + "”"],
+    [/^Месечната цел за продажби вече е (.+)$/, m => "The monthly sales target is now " + m[1]],
     [/^Вече има компонент с код (.+)$/, m => "A component with code " + m[1] + " already exists"],
     [/^Вече има продукт с код (.+)$/, m => "A product with code " + m[1] + " already exists"],
     [/^Няма компонент с код „(.+)“$/, m => "No component with code “" + m[1] + "”"],

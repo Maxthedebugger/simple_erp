@@ -10,8 +10,7 @@ from services.sales import ship_sale, cancel_sale
 from services.products import add_product, remove_product
 from services.dashboard import get_dashboard
 from services.users import ROLES, create_user, set_password, set_role, delete_user, bg_time
-from services.settings import get_company_name, set_company_name
-
+from services.settings import get_company_name, set_company_name, get_sales_target, set_sales_target
 app = Flask(__name__)
 
 app.secret_key = "techtrix-dev-key-2026"
@@ -749,14 +748,19 @@ def admin_settings():
     conn = get_db()
     if request.method == "POST":
         try:
-            name = set_company_name(conn, request.form["company_name"])
-            flash(f"Името на фирмата вече е „{name}“", "success")
+            if "sales_target" in request.form:          # коя от двете форми е изпратена
+                target = set_sales_target(conn, request.form["sales_target"])
+                flash(f"Месечната цел за продажби вече е {target:.2f} €", "success")
+            else:
+                name = set_company_name(conn, request.form["company_name"])
+                flash(f"Името на фирмата вече е „{name}“", "success")
         except ValueError as e:
             flash(str(e))
         conn.close()
         return redirect(url_for("admin_settings"))
     name = get_company_name(conn)
+    target = get_sales_target(conn)
     conn.close()
-    return render_template("admin_settings.html", name=name)
+    return render_template("admin_settings.html", name=name, target=target)
 if __name__ == "__main__":
     app.run(debug=True)

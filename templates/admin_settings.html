@@ -9,4 +9,10 @@
     <span></span> <button type="submit">Запази</button>
 </form>
 <p class="hint">Това име се показва горе вляво в менюто и в заглавието на раздела в браузъра.</p>
+<h2>Месечна цел за продажби</h2>
+<form method="post" class="form-grid" style="max-width: 520px">
+    <label>Цел (€):</label> <input type="text" name="sales_target" inputmode="decimal" placeholder="напр. 5000" value="{{ '%.2f'|format(target) if target else '' }}" required>
+    <span></span> <button type="submit">Запази</button>
+</form>
+<p class="hint">Сумата от продажби за един месец, към която се стремим. На таблото ще виждаме колко процента сме изпълнили.</p>
 {% endblock %}

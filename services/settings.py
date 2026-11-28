@@ -25,3 +25,27 @@ def set_company_name(conn, name):
             (name,),
         )
     return name
+
+def get_sales_target(conn):
+    """Връща месечната цел за продажби в евро (или None, ако още не е зададена)."""
+    row = conn.execute("SELECT value FROM settings WHERE key = 'monthly_sales_target'").fetchone()
+    if row is None:
+        return None
+    return row["value"]
+
+
+def set_sales_target(conn, text):
+    """Записва месечната цел за продажби. Приема и запетая: 5000,50"""
+    try:
+        target = float(text.replace(",", ".").replace(" ", ""))
+    except ValueError:
+        raise ValueError("Целта трябва да е число, например 5000")
+    if target <= 0:
+        raise ValueError("Целта трябва да е по-голяма от 0")
+    with conn:
+        conn.execute(
+            """INSERT INTO settings (key, value) VALUES ('monthly_sales_target', ?)
+               ON CONFLICT(key) DO UPDATE SET value = excluded.value""",
+            (target,),
+        )
+    return target
