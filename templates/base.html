@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>{% block title %}{{ company_name }}{% endblock %}</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script src="{{ url_for('static', filename='i18n.js') }}"></script>
 <script>
     // Ако преди е избрана тъмна тема, включи я веднага (преди да се покаже страницата)
     if (localStorage.getItem("theme") === "dark") {
@@ -110,6 +111,7 @@
                 <a href="{{ url_for('change_password') }}">Смени паролата</a>
                 {% endif %}
                 <button type="button" onclick="toggleTheme()" id="theme-label">Тъмна тема</button>
+                <button type="button" onclick="toggleLanguage()" id="lang-label">Смени езика</button>
                 {% if session.username %}
                 <a href="{{ url_for('logout') }}" class="settings-exit" onclick="return confirm('Сигурни ли сте, че искате да излезете от профила си?')">Изход</a>
                 {% endif %}

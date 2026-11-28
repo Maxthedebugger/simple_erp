@@ -601,3 +601,7 @@ dialog .row-remove {
     padding: 4px 10px;
     color: var(--red);
 }
+/* --- Език: скрива страницата за миг, докато се преведе --- */
+.i18n-hide body {
+    visibility: hidden;
+}
