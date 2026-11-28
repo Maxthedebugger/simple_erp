@@ -138,6 +138,8 @@ const TO_EN = {
         "Nobody (unless you logged in more than 15 minutes ago without any action).",
     "Администрация: настройки": "Administration: settings", "Име на фирмата": "Company name",
     "Месечна цел за продажби": "Monthly sales target", "Цел (€):": "Target (€):", "напр. 5000": "e.g. 5000",
+    "Месечна цел за продажби (€)": "Monthly sales target (€)", "Настройките са запазени": "Settings saved",
+    "Показва се горе вляво в менюто и в заглавието на раздела.": "Shown at the top left of the menu and in the browser tab title.", "На таблото ще виждаме колко процента сме изпълнили.": "The dashboard will show what percentage we have reached.",
     "Сумата от продажби за един месец, към която се стремим. На таблото ще виждаме колко процента сме изпълнили.": "The monthly sales amount we aim for. The dashboard will show what percentage we have reached.",
     "Целта трябва да е число, например 5000": "The target must be a number, e.g. 5000", "Целта трябва да е по-голяма от 0": "The target must be greater than 0",
     "Това име се показва горе вляво в менюто и в заглавието на раздела в браузъра.":

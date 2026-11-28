@@ -1,18 +1,18 @@
 {% extends "base.html" %}
 {% block title %}Настройки · {{ company_name }}{% endblock %}
 {% block content %}
-<h1>Администрация: настройки</h1>
+<div class="settings-card">
+    <h1>Настройки</h1>
+    <form method="post">
+        <label for="company_name">Име на фирмата</label>
+        <input type="text" id="company_name" name="company_name" value="{{ name }}" maxlength="40" required>
+        <p class="hint">Показва се горе вляво в менюто и в заглавието на раздела.</p>
 
-<h2>Име на фирмата</h2>
-<form method="post" class="form-grid" style="max-width: 520px">
-    <label>Име:</label> <input type="text" name="company_name" value="{{ name }}" maxlength="40" required>
-    <span></span> <button type="submit">Запази</button>
-</form>
-<p class="hint">Това име се показва горе вляво в менюто и в заглавието на раздела в браузъра.</p>
-<h2>Месечна цел за продажби</h2>
-<form method="post" class="form-grid" style="max-width: 520px">
-    <label>Цел (€):</label> <input type="text" name="sales_target" inputmode="decimal" placeholder="напр. 5000" value="{{ '%.2f'|format(target) if target else '' }}" required>
-    <span></span> <button type="submit">Запази</button>
-</form>
-<p class="hint">Сумата от продажби за един месец, към която се стремим. На таблото ще виждаме колко процента сме изпълнили.</p>
+        <label for="sales_target">Месечна цел за продажби (€)</label>
+        <input type="text" id="sales_target" name="sales_target" inputmode="decimal" placeholder="напр. 5000" value="{{ '%.2f'|format(target) if target else '' }}">
+        <p class="hint">На таблото ще виждаме колко процента сме изпълнили.</p>
+
+        <button type="submit">Запази</button>
+    </form>
+</div>
 {% endblock %}

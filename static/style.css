@@ -653,3 +653,39 @@ dialog .row-remove {
     margin-right: 6px;
     border-radius: 50%;
 }
+/* --- Настройки: малка карта в средата --- */
+.settings-card {
+    max-width: 360px;
+    margin: 24px auto 0;          /* auto отляво и отдясно = в средата */
+    padding: 22px 26px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+}
+.settings-card h1 {
+    margin-top: 0;
+    text-align: center;
+}
+.settings-card label {
+    display: block;
+    margin-top: 12px;
+    font-weight: 600;
+}
+.settings-card input {
+    width: 100%;
+    margin-top: 4px;
+    box-sizing: border-box;
+}
+.settings-card .hint {
+    margin: 4px 0 0;
+}
+.settings-card button[type="submit"] {
+    position: fixed;              /* закрепен за екрана, не за картата */
+    bottom: 24px;                 /* на 24px от долния край */
+    left: 50%;
+    transform: translateX(-50%);  /* точно в средата */
+    width: 160px;
+    padding: 8px 0;
+    font-size: 14px;
+}

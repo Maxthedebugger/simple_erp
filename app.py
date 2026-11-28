@@ -749,12 +749,11 @@ def admin_settings():
     if request.method == "POST":
         try:
             if "sales_target" in request.form:          # коя от двете форми е изпратена
-                target = set_sales_target(conn, request.form["sales_target"])
-                flash(f"Месечната цел за продажби вече е {target:.2f} €", "success")
-            else:
-                name = set_company_name(conn, request.form["company_name"])
-                flash(f"Името на фирмата вече е „{name}“", "success")
-        except ValueError as e:
+            set_company_name(conn, request.form["company_name"])
+            target_text = request.form["sales_target"].strip()
+            if target_text != "":                       # празно поле = не пипаме целта
+                set_sales_target(conn, target_text)
+            flash("Настройките са запазени", "success")
             flash(str(e))
         conn.close()
         return redirect(url_for("admin_settings"))
