@@ -703,3 +703,64 @@ dialog .row-remove {
     padding: 8px 0;
     font-size: 14px;
 }
+/* --- Втори ред на таблото: 2 графики по 50 % --- */
+.dash-row2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;          /* 2 равни колони = по 50 % */
+    gap: 14px;
+    margin-top: 14px;
+}
+@media (max-width: 900px) {
+    .dash-row2 { grid-template-columns: 1fr; }   /* тесен екран: една под друга */
+}
+.chart-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.chart-head small {
+    flex: 1;                                  /* заглавието взима мястото, менютата отиват вдясно */
+}
+.chart-head select {
+    width: auto;
+    padding: 4px 8px;
+    font-size: 13px;
+}
+.bars {
+    display: flex;
+    gap: 6px;
+    margin-top: 12px;
+}
+.bar-col {
+    flex: 1;                                  /* всички стълбчета са еднакво широки */
+    min-width: 0;
+    text-align: center;
+}
+.bar-track {
+    height: 170px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;                /* стълбчето „стои“ на дъното */
+    align-items: center;
+}
+.bar {
+    width: 70%;
+    background: var(--blue);
+    border-radius: 4px 4px 0 0;               /* заоблен връх */
+}
+.bar-green {
+    background: #16a34a;
+}
+.bar-value {
+    font-size: 11px;
+    color: var(--soft);
+    margin-bottom: 2px;
+}
+.bar-label {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    border-top: 1px solid var(--line);
+    padding-top: 4px;
+}

@@ -1,3 +1,4 @@
+from datetime import date
 from services.costing import calc_cost
 
 PIE_COLORS = ["#2563c9", "#16a34a", "#f59e0b", "#9333ea", "#0891b2", "#dc2626"]
@@ -73,3 +74,56 @@ def get_dashboard(conn):
     d["total_sold"] = total_sold
 
     return d
+MONTHS_BG = ["Яну", "Фев", "Мар", "Апр", "Май", "Юни", "Юли", "Авг", "Сеп", "Окт", "Ное", "Дек"]
+
+
+def month_list(period):
+    """Връща месеците ('2026-11') за избрания период: '6', '12' или 'year'."""
+    today = date.today()
+    if period == "year":
+        count = today.month                     # от януари до сега
+    elif period == "12":
+        count = 12
+    else:
+        count = 6
+    months = []
+    year, month = today.year, today.month
+    for _ in range(count):                      # вървим назад месец по месец
+        months.append(f"{year}-{month:02d}")
+        month -= 1
+        if month == 0:                          # преди януари е декември на миналата година
+            month = 12
+            year -= 1
+    months.reverse()                            # от най-стария към най-новия
+    return months
+
+
+def sales_by_month(conn, period, product_code=""):
+    """Продажби по месеци (бройки и евро) за периода. Ако има product_code, само за този продукт."""
+    months = month_list(period)
+    sql = """SELECT strftime('%Y-%m', pm.created_at) AS ym,
+                    SUM(-pm.change) AS qty,
+                    SUM(-pm.change * p.sale_price) AS revenue
+             FROM product_movements pm JOIN products p ON pm.product_id = p.id
+             WHERE pm.reason = 'shipment' AND pm.created_at >= ?"""
+    params = [months[0] + "-01"]                # от 1-во число на най-стария месец
+    if product_code:
+        sql += " AND p.code = ?"
+        params.append(product_code)
+    sql += " GROUP BY ym"
+    found = {r["ym"]: r for r in conn.execute(sql, params).fetchall()}
+
+    rows = []
+    for ym in months:                           # и месеците без продажби, с 0
+        r = found.get(ym)
+        rows.append({
+            "label": MONTHS_BG[int(ym[5:]) - 1],
+            "qty": r["qty"] if r else 0,
+            "revenue": r["revenue"] if r else 0,
+        })
+    max_rev = max(r["revenue"] for r in rows) or 1   # „or 1“: да не делим на 0
+    max_qty = max(r["qty"] for r in rows) or 1
+    for r in rows:                              # височина на стълбчето в %, най-високото е 85 %
+        r["rev_h"] = round(r["revenue"] / max_rev * 85)
+        r["qty_h"] = round(r["qty"] / max_qty * 85)
+    return rows

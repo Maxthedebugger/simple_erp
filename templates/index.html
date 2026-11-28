@@ -70,4 +70,58 @@
     </div>
     {% endif %}
 </div>
+{% if role == "director" %}
+{% set periods = [("6", "Последните 6 месеца"), ("12", "Последните 12 месеца"), ("year", "Тази година")] %}
+<form method="get" class="dash-row2">
+    <div class="tile">
+        <div class="chart-head">
+            <small>Продажби по месеци (€)</small>
+            <select name="p1" onchange="this.form.submit()">
+                {% for value, text in periods %}
+                <option value="{{ value }}" {% if p1 == value %}selected{% endif %}>{{ text }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="bars">
+            {% for m in chart1 %}
+            <div class="bar-col">
+                <div class="bar-track">
+                    <span class="bar-value">{{ "%.0f"|format(m.revenue) }}</span>
+                    <div class="bar" style="height: {{ m.rev_h }}%"></div>
+                </div>
+                <span class="bar-label">{{ m.label }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="tile">
+        <div class="chart-head">
+            <small>Продажби по продукти (бр.)</small>
+            <select name="product" onchange="this.form.submit()">
+                <option value="">Всички продукти</option>
+                {% for p in products %}
+                <option value="{{ p.code }}" {% if product == p.code %}selected{% endif %}>{{ p.code }}</option>
+                {% endfor %}
+            </select>
+            <select name="p2" onchange="this.form.submit()">
+                {% for value, text in periods %}
+                <option value="{{ value }}" {% if p2 == value %}selected{% endif %}>{{ text }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="bars">
+            {% for m in chart2 %}
+            <div class="bar-col">
+                <div class="bar-track">
+                    <span class="bar-value">{{ m.qty }}</span>
+                    <div class="bar bar-green" style="height: {{ m.qty_h }}%"></div>
+                </div>
+                <span class="bar-label">{{ m.label }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</form>
+{% endif %}
 {% endblock %}

@@ -8,9 +8,11 @@ from services.production import start_production, finish_order, cancel_order
 from services.forecast import forecast_component
 from services.sales import ship_sale, cancel_sale
 from services.products import add_product, remove_product
-from services.dashboard import get_dashboard
+from services.dashboard import get_dashboard, sales_by_month
 from services.users import ROLES, create_user, set_password, set_role, delete_user, bg_time
 from services.settings import get_company_name, set_company_name, get_sales_target, set_sales_target
+
+
 app = Flask(__name__)
 
 app.secret_key = "techtrix-dev-key-2026"
@@ -36,8 +38,15 @@ def index():
         return redirect(url_for("login"))
     conn = get_db()
     d = get_dashboard(conn)
+    p1 = request.args.get("p1", "12")           # период за графиката с общите продажби
+    p2 = request.args.get("p2", "12")           # период за графиката по продукти
+    product = request.args.get("product", "")   # "" = всички продукти
+    chart1 = sales_by_month(conn, p1)
+    chart2 = sales_by_month(conn, p2, product)
+    products = conn.execute("SELECT code FROM products WHERE active = 1 ORDER BY code").fetchall()
     conn.close()
-    return render_template("index.html", d=d)
+    return render_template("index.html", d=d, p1=p1, p2=p2, product=product,
+                           chart1=chart1, chart2=chart2, products=products)
  
 @app.route("/login", methods=["GET", "POST"])
 def login():
