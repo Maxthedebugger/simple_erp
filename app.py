@@ -557,15 +557,50 @@ def sales():
         flash(f"Продажбата за „{customer}“ е създадена", "success")
         conn.close()
         return redirect(url_for("sales"))
-    rows = conn.execute("""
-        SELECT s.id, s.customer, p.code, s.quantity, p.quantity AS in_stock, s.status
+    # --- Филтри (идват от адреса, напр. /sales?customer=...&status=new) ---
+    customer = request.args.get("customer", "")
+    product = request.args.get("product", "")
+    status = request.args.get("status", "")
+    date_from = request.args.get("date_from", "")
+    date_to = request.args.get("date_to", "")
+    if date_from and not date_to:
+        date_to = date_from                       # само една дата = само този ден
+    if date_to and not date_from:
+        date_from = date_to
+    if date_from and date_to and date_from > date_to:
+        date_from, date_to = date_to, date_from   # обърнати дати: разменяме ги
+
+    sql = """
+        SELECT s.id, date(s.created_at) AS day, s.customer, p.code, s.quantity,
+               p.quantity AS in_stock, s.status
         FROM sales s
         JOIN products p ON s.product_id = p.id
-        ORDER BY s.id DESC
-    """).fetchall()
+        WHERE 1 = 1"""
+    params = []
+    if customer:
+        sql += " AND s.customer = ?"
+        params.append(customer)
+    if product:
+        sql += " AND p.code = ?"
+        params.append(product)
+    if status:
+        sql += " AND s.status = ?"
+        params.append(status)
+    if date_from:
+        sql += " AND date(s.created_at) >= ?"
+        params.append(date_from)
+    if date_to:
+        sql += " AND date(s.created_at) <= ?"
+        params.append(date_to)
+    sql += " ORDER BY s.id DESC"
+    rows = conn.execute(sql, params).fetchall()
+
     products = conn.execute("SELECT id, code, name, quantity FROM products WHERE active = 1 ORDER BY code").fetchall()
+    customers = conn.execute("SELECT DISTINCT customer FROM sales ORDER BY customer").fetchall()
     conn.close()
-    return render_template("sales.html", sales=rows, products=products,)
+    return render_template("sales.html", sales=rows, products=products, customers=customers,
+                           customer=customer, product=product, status=status,
+                           date_from=date_from, date_to=date_to)
 @app.route("/sales/<int:sale_id>/ship", methods=["POST"])
 def sale_ship(sale_id):
     denied = require_role("director", "warehouse")
