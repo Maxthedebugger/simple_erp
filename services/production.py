@@ -1,4 +1,10 @@
+# Поръчките за производство: старт (вадим частите от склада),
+# готово (добавяме продуктите в склада) и отказ.
+
 def start_production(conn, order_id):
+    """Пуска поръчка в производство. Първо проверява дали има достатъчно от
+    всички части, после ги вади от склада наведнъж (една транзакция).
+    """
     order = conn.execute("SELECT * FROM orders WHERE id = ?", (order_id,)).fetchone()
     order = conn.execute("SELECT * FROM orders WHERE id = ?", (order_id,)).fetchone()
     if order is None:
@@ -29,6 +35,7 @@ def start_production(conn, order_id):
         conn.execute("UPDATE orders SET status = 'in_production' WHERE id = ?", (order_id,))
 
 def finish_order(conn, order_id):
+    """Поръчката е готова: добавя направените продукти в склада."""
     order = conn.execute("SELECT * FROM orders WHERE id = ?", (order_id,)).fetchone()
     if order is None:
         raise ValueError("Няма такава поръчка")
@@ -44,6 +51,7 @@ def finish_order(conn, order_id):
 
 
 def cancel_order(conn, order_id):
+    """Отказва поръчка. Може само ако е още „нова“."""
     order = conn.execute("SELECT * FROM orders WHERE id = ?", (order_id,)).fetchone()
     if order is None:
         raise ValueError("Няма такава поръчка")

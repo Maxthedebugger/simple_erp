@@ -1,7 +1,10 @@
+{# Страницата за вход: поле за име, поле за парола и бутон „Вход“. #}
 {% extends "base.html" %}
 {% block title %}Вход · Techtrix ERP{% endblock %}
 {% block content %}
-<div class="login-card">
+    <div class="login-logo">
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="simpleERP">
+    </div>
     <h1>Вход</h1>
     {% if error %}
     <p class="error">{{ error }}</p>

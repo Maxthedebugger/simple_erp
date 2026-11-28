@@ -1,4 +1,10 @@
+# Продажбите: изпращане на продажба към клиента (вади продукти от склада)
+# и отказ на продажба.
+
 def ship_sale(conn, sale_id):
+    """Изпраща продажба: проверява дали има достатъчно продукти,
+    вади ги от склада и сменя статуса на „изпратена“.
+    """
     sale = conn.execute("SELECT * FROM sales WHERE id = ?", (sale_id,)).fetchone()
     if sale is None:
         raise ValueError("Няма такава продажба")
@@ -17,6 +23,7 @@ def ship_sale(conn, sale_id):
 
 
 def cancel_sale(conn, sale_id):
+    """Отказва продажба. Може само ако е още „нова“."""
     sale = conn.execute("SELECT * FROM sales WHERE id = ?", (sale_id,)).fetchone()
     if sale is None:
         raise ValueError("Няма такава продажба")

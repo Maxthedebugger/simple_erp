@@ -1,7 +1,12 @@
+# Пълни празна база с начални данни: потребители, компоненти, продукти,
+# рецепти (кои части влизат във всеки продукт) и производствени процеси.
+# Пуска се веднъж в началото: python seed.py
+
 from database import get_db, init_db 
 from werkzeug.security import generate_password_hash
 
 def seed():
+    """Изтрива старата база, създава нова и я пълни с началните данни."""
     init_db()              
     conn = get_db()       
     conn.execute(

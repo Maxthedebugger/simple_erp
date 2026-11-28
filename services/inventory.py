@@ -1,4 +1,10 @@
+# Всичко за склада с компоненти: доставки, корекции,
+# добавяне и премахване на компоненти.
+
 def receive_delivery(conn, component_id, qty, unit_price):
+    """Записва доставка на един компонент: увеличава количеството
+    и смята новата средна цена (претеглена средна).
+    """
     comp = conn.execute(
         "SELECT quantity, price FROM components WHERE id = ?", (component_id,)
     ).fetchone()
@@ -16,6 +22,7 @@ def receive_delivery(conn, component_id, qty, unit_price):
             (component_id, qty, unit_price)
         )
 def correct_stock(conn, component_id, change):
+    """Ръчна корекция на количеството. Не позволява складът да стане под 0."""
     comp = conn.execute(
         "SELECT quantity FROM components WHERE id = ?", (component_id,)
     ).fetchone()
@@ -26,6 +33,7 @@ def correct_stock(conn, component_id, change):
         conn.execute("UPDATE components SET quantity = ?  WHERE id = ?", (new_qty, component_id))
         conn.execute("INSERT INTO stock_movements (component_id, change, reason) VALUES (?, ?, 'correction')", (component_id, change))
 def add_component(conn, part_number, name, type, min_quantity, supplier):
+    """Добавя нов компонент в склада с количество 0 и цена 0."""
     part_number = part_number.strip().upper()
     if part_number == "" or name.strip() == "":
         raise ValueError("Кодът и името са задължителни")
@@ -41,6 +49,7 @@ def add_component(conn, part_number, name, type, min_quantity, supplier):
 
 
 def remove_component(conn, component_id):
+    """Премахва компонент: маха го от рецептите и го скрива (active = 0)."""
     comp = conn.execute("SELECT * FROM components WHERE id = ? AND active = 1", (component_id,)).fetchone()
     if comp is None:
         raise ValueError("Няма такъв компонент")

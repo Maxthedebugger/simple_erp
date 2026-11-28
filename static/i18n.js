@@ -274,6 +274,7 @@ function t(text) {
     return text;
 }
 
+// Връща избрания език: "en" или "bg" (по подразбиране е български)
 function currentLang() {
     try { return localStorage.getItem("lang") || "bg"; } catch (e) { return "bg"; }
 }

@@ -1,3 +1,7 @@
+# Добавя измислена история на производството за последните 90 дни.
+# Тя ни трябва, за да има от какво да се учи AI прогнозата (services/forecast.py).
+# Пуска се веднъж след seed.py: python seed_history.py
+
 import random
 from database import get_db
 

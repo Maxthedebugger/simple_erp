@@ -1,3 +1,6 @@
+# Потребителите: създаване, смяна на парола и роля, изтриване.
+# Тук е и превръщането на часа от UTC в българско време.
+
 from datetime import datetime, timedelta
 from werkzeug.security import generate_password_hash
 
@@ -5,6 +8,7 @@ ROLES = {"director": "Директор", "warehouse": "Началник скла
 
 
 def check_new_password(password, password2):
+    """Проверява новата парола: двете полета да съвпадат и да е поне 6 символа."""
     if password != password2:
         raise ValueError("Паролите не съвпадат")
     if len(password) < 6:
@@ -12,6 +16,7 @@ def check_new_password(password, password2):
 
 
 def create_user(conn, username, role, password, password2):
+    """Създава нов потребител. Паролата не се пази направо, а като hash (шифър)."""
     username = username.strip()
     if username == "":
         raise ValueError("Въведи потребителско име")
@@ -29,6 +34,7 @@ def create_user(conn, username, role, password, password2):
 
 
 def set_password(conn, user_id, password, password2):
+    """Сменя паролата на потребител."""
     check_new_password(password, password2)
     user = conn.execute("SELECT username FROM users WHERE id = ?", (user_id,)).fetchone()
     if user is None:
@@ -42,6 +48,7 @@ def set_password(conn, user_id, password, password2):
 
 
 def set_role(conn, user_id, role):
+    """Сменя ролята на потребител. Не дава да остане фирмата без директор."""
     if role not in ROLES:
         raise ValueError("Няма такава роля")
     user = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
@@ -56,6 +63,7 @@ def set_role(conn, user_id, role):
     return user["username"]
 
 def delete_user(conn, user_id, current_username):
+    """Изтрива потребител. Не можеш да изтриеш себе си, нито последния директор."""
     user = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
     if user is None:
         raise ValueError("Няма такъв потребител")
@@ -73,6 +81,7 @@ def delete_user(conn, user_id, current_username):
 
 def _last_sunday(year, month):
     # последната неделя на месеца (тогава се мести часът)
+    """Намира последната неделя на месеца (тогава се сменя лятното и зимното време)."""
     day = datetime(year, month + 1, 1) - timedelta(days=1)
     while day.weekday() != 6:
         day = day - timedelta(days=1)

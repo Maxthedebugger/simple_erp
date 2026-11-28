@@ -1,4 +1,7 @@
+# Добавяне и премахване на готови продукти (например TX-HUM1).
+
 def add_product(conn, code, name, sale_price):
+    """Добавя нов продукт. Проверява кода (да няма такъв) и цената (над 0)."""
     code = code.strip().upper()
     if code == "" or name.strip() == "":
         raise ValueError("Кодът и името са задължителни")
@@ -16,6 +19,7 @@ def add_product(conn, code, name, sale_price):
 
 
 def remove_product(conn, product_id):
+    """Скрива продукт и отказва неговите нови поръчки и продажби."""
     product = conn.execute("SELECT * FROM products WHERE id = ? AND active = 1", (product_id,)).fetchone()
     if product is None:
         raise ValueError("Няма такъв продукт")

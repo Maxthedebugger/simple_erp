@@ -1,3 +1,5 @@
+/* Всички стилове (цветове, размери, подредба) на приложението.
+   Цветовете са в променливи (--blue, --card ...), за да работи и тъмната тема. */
 /* ===== Techtrix ERP: модерен вид ===== */
  
 /* Шрифт Inter от Google Fonts */
@@ -775,4 +777,16 @@ dialog .row-remove {
 .filters select,
 .filters input {
     width: auto;
+}
+/* --- Логото на страницата за вход --- */
+.login-logo {
+    background: #1e3a5f;                      /* тъмен фон, защото „simple“ е с бели букви */
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+}
+.login-logo img {
+    display: block;
+    width: 100%;                              /* логото заема цялата ширина на картата */
+    height: auto;                             /* височината се смята сама, без да се разкривява */
 }

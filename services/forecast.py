@@ -1,8 +1,16 @@
+# AI прогнозата: с линейна регресия (scikit-learn) познаваме колко бройки
+# от един компонент харчим на ден и след колко дни ще свършат.
+
 import math
 from sklearn.linear_model import LinearRegression
 
 
 def forecast_component(conn, component_id):
+    """Гледа колко е изхарчено от компонента за последните 90 дни
+    и чертае права линия през точките (линейна регресия).
+    Наклонът на линията е разходът на ден. Връща разход на ден,
+    дни до свършване и колко да поръчаме за 30 дни (или None, ако няма данни).
+    """
     rows = conn.execute(
         """SELECT julianday('now') - julianday(created_at) AS days_ago, -change AS used
            FROM stock_movements

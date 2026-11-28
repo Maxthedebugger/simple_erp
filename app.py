@@ -1,3 +1,9 @@
+# Главният файл на приложението (сървърът).
+# Тук са всички „маршрути“ (routes): за всеки адрес, например /sales или /components,
+# има функция, която чете данни от базата и показва HTML страница.
+# Сложните сметки не са тук, а в папката services/, за да е подредено:
+# app.py командва, services/ смята, templates/ показва.
+
 from flask import Flask, render_template, request, session, redirect, url_for, flash, jsonify
 from werkzeug.security import check_password_hash, generate_password_hash
 from database import get_db
@@ -26,6 +32,9 @@ def inject_company_name():
     conn.close()
     return {"company_name": name}
 def require_role(*roles):
+    """Проверява дали влезлият потребител има една от дадените роли.
+    Ако няма, връща грешка 403 „Нямате достъп“. Ако има, връща None и продължаваме.
+    """
     if "username" not in session:
         return redirect(url_for("login"))
     if roles and session["role"] not in roles:
@@ -34,6 +43,7 @@ def require_role(*roles):
 
 @app.route("/")
 def index():
+    """Началната страница (таблото). Събира числата и графиките и ги показва."""
     if "username" not in session:
         return redirect(url_for("login"))
     conn = get_db()
@@ -50,6 +60,7 @@ def index():
  
 @app.route("/login", methods=["GET", "POST"])
 def login():
+    """Страницата за вход. Проверява името и паролата и записва входа в лога."""
     error = None
     if request.method == "POST":
         username = request.form["username"]
@@ -74,6 +85,9 @@ def login():
     return render_template("login.html", error=error)
 @app.before_request
 def update_last_seen():
+    """Пуска се преди ВСЯКА страница. Отбелязва, че потребителят е още тук,
+    и обновява ролята му (ако директорът я е сменил).
+    """
     if "log_id" in session and request.endpoint != "static":
         conn = get_db()
         user = conn.execute(
@@ -93,6 +107,7 @@ def update_last_seen():
  
 @app.route("/logout")
 def logout():
+    """Изход: записва кога е излязъл потребителят и изчиства сесията."""
     if "log_id" in session:
         conn = get_db()
         with conn:
@@ -105,6 +120,7 @@ def logout():
     return redirect(url_for("login"))
 @app.route("/components", methods=["GET", "POST"])
 def components():
+    """Страницата Склад → Компоненти: списък с частите и добавяне на нов компонент."""
     denied = require_role("director", "warehouse")
     if denied:
         return denied
@@ -130,6 +146,7 @@ def components():
     return render_template("components.html", components=rows, used_in=used_in)
 @app.route("/delivery", methods=["POST"])
 def delivery():
+    """Записва доставка на много компоненти наведнъж (от прозореца „Нова доставка“)."""
     denied = require_role("director", "warehouse")
     if denied:
         return denied
@@ -153,6 +170,7 @@ def delivery():
 
 @app.route("/api/components/search")
 def component_search():
+    """Подсказките при писане: връща до 10 компонента като JSON за полето за търсене."""
     denied = require_role("director", "warehouse")
     if denied:
         return denied
@@ -171,6 +189,7 @@ def component_search():
     return jsonify([dict(r) for r in rows])
 @app.route("/movements")
 def movements():
+    """Дневникът на движенията с филтри по код, причина и дати и с номера на страници."""
     denied = require_role("director", "warehouse")
     if denied:
         return denied
@@ -238,6 +257,7 @@ def movements():
 
 @app.route("/correction", methods=["GET", "POST"])
 def correction():
+    """Ръчна корекция на количество в склада (например след преброяване)."""
     denied = require_role("director", "warehouse")
     if denied:
         return denied
@@ -260,6 +280,7 @@ def correction():
     return render_template("correction.html", components=rows, error=error)
 @app.route("/change-password", methods=["GET", "POST"])
 def change_password():
+    """Всеки потребител може сам да си смени паролата."""
     denied = require_role()
     if denied:
         return denied
@@ -290,6 +311,7 @@ def change_password():
     return render_template("change_password.html", error=error, message=message)
 @app.route("/products", methods=["GET", "POST"])
 def products():
+    """Склад → Продукти: списък с готовите продукти и добавяне на нов продукт."""
     denied = require_role()
     if denied:
         return denied
@@ -321,6 +343,7 @@ def products():
     return render_template("products.html", products=rows, open_count=open_count)
 @app.route("/products/<int:product_id>", methods=["GET", "POST"])
 def product_detail(product_id):
+    """Страницата на един продукт: рецепта, себестойност, процеси и цена."""
     denied = require_role()
     if denied:
         return denied
@@ -365,6 +388,7 @@ def product_detail(product_id):
 
 @app.route("/orders", methods=["GET", "POST"])
 def orders():
+    """Поръчките за производство: списък и създаване на нова поръчка."""
     denied = require_role()
     if denied:
         return denied
@@ -396,6 +420,7 @@ def orders():
 
 @app.route("/orders/<int:order_id>/start", methods=["POST"])
 def order_start(order_id):
+    """Пуска поръчка в производство (вади частите от склада)."""
     denied = require_role("director", "production")        
     if denied:
         return denied
@@ -409,6 +434,7 @@ def order_start(order_id):
     return redirect(url_for("orders"))
 @app.route("/orders/<int:order_id>/finish", methods=["POST"])
 def order_finish(order_id):
+    """Маркира поръчка като готова (добавя продуктите в склада)."""
     denied = require_role("director", "production")
     if denied:
         return denied
@@ -424,6 +450,7 @@ def order_finish(order_id):
 
 @app.route("/orders/<int:order_id>/cancel", methods=["POST"])
 def order_cancel(order_id):
+    """Отказва поръчка, която още не е започнала."""
     denied = require_role("director")
     if denied:
         return denied
@@ -437,6 +464,7 @@ def order_cancel(order_id):
     return redirect(url_for("orders"))
 @app.route("/report")
 def report():
+    """Отчетът за печалбата: за всеки продукт себестойност, цена и печалба."""
     denied = require_role("director")
     if denied:
         return denied
@@ -453,6 +481,7 @@ def report():
     return render_template("report.html", rows=rows)
 @app.route("/forecast")
 def forecast():
+    """AI прогнозата: за всеки компонент колко харчим на ден и кога ще свърши."""
     denied = require_role("director", "warehouse")
     if denied:
         return denied
@@ -470,6 +499,7 @@ def forecast():
     return render_template("forecast.html", rows=rows)
 @app.route("/products/<int:product_id>/price", methods=["POST"])
 def product_price(product_id):
+    """Сменя продажната цена на продукт."""
     denied = require_role("director")
     if denied:
         return denied
@@ -488,6 +518,7 @@ def product_price(product_id):
     return redirect(url_for("product_detail", product_id=product_id))
 @app.route("/products/<int:product_id>/import", methods=["POST"])
 def product_import(product_id):
+    """Зарежда рецепта (BOM) за продукт от текстов файл."""
     denied = require_role("director")
     if denied:
         return denied
@@ -514,6 +545,7 @@ def product_import(product_id):
 
 @app.route("/products/<int:product_id>/hours", methods=["POST"])
 def product_hours(product_id):
+    """Записва колко минути отнема даден процес за един продукт."""
     denied = require_role("director")
     if denied:
         return denied
@@ -538,6 +570,9 @@ def product_hours(product_id):
     return redirect(url_for("product_detail", product_id=product_id))
 @app.route("/sales", methods=["GET", "POST"])
 def sales():
+    """Страницата Продажби: създаване на нова продажба (директор)
+    и списък с филтри по клиент, продукт, статус и дати.
+    """
     denied = require_role("director", "warehouse")
     if denied:
         return denied
@@ -603,6 +638,7 @@ def sales():
                            date_from=date_from, date_to=date_to)
 @app.route("/sales/<int:sale_id>/ship", methods=["POST"])
 def sale_ship(sale_id):
+    """Изпраща продажба към клиента (вади продуктите от склада)."""
     denied = require_role("director", "warehouse")
     if denied:
         return denied
@@ -618,6 +654,7 @@ def sale_ship(sale_id):
 
 @app.route("/sales/<int:sale_id>/cancel", methods=["POST"])
 def sale_cancel(sale_id):
+    """Отказва продажба, която още не е изпратена."""
     denied = require_role("director")
     if denied:
         return denied
@@ -631,6 +668,7 @@ def sale_cancel(sale_id):
     return redirect(url_for("sales"))
 @app.route("/components/<int:component_id>/remove", methods=["POST"])
 def component_remove(component_id):
+    """Премахва компонент (директорът). Не го трие от базата, а го скрива."""
     denied = require_role("director")
     if denied:
         return denied
@@ -644,6 +682,7 @@ def component_remove(component_id):
     return redirect(url_for("components"))
 @app.route("/products/<int:product_id>/remove", methods=["POST"])
 def product_remove(product_id):
+    """Премахва продукт (директорът). Не го трие от базата, а го скрива."""
     denied = require_role("director")
     if denied:
         return denied
@@ -657,6 +696,7 @@ def product_remove(product_id):
     return redirect(url_for("products"))
 @app.route("/processes", methods=["GET", "POST"])
 def processes_page():
+    """Производствените процеси и колко струва един час работа за всеки."""
     denied = require_role("director")
     if denied:
         return denied
@@ -689,6 +729,7 @@ def processes_page():
 
 @app.route("/admin/users", methods=["GET", "POST"])
 def admin_users():
+    """Администрация → Потребители: списък и създаване на нов потребител."""
     denied = require_role("director")
     if denied:
         return denied
@@ -713,6 +754,7 @@ def admin_users():
     return render_template("admin_users.html", users=users, roles=ROLES)
 @app.route("/admin/users/<int:user_id>/password", methods=["POST"])
 def admin_user_password(user_id):
+    """Директорът сменя паролата на друг потребител."""
     denied = require_role("director")
     if denied:
         return denied
@@ -726,6 +768,7 @@ def admin_user_password(user_id):
     return redirect(url_for("admin_users"))
 @app.route("/admin/users/<int:user_id>/role", methods=["POST"])
 def admin_user_role(user_id):
+    """Директорът сменя ролята на потребител."""
     denied = require_role("director")
     if denied:
         return denied
@@ -744,6 +787,7 @@ def admin_user_role(user_id):
     return redirect(url_for("admin_users"))
 @app.route("/admin/users/<int:user_id>/delete", methods=["POST"])
 def admin_user_delete(user_id):
+    """Директорът изтрива потребител (себе си не може)."""
     denied = require_role("director")
     if denied:
         return denied
@@ -758,6 +802,7 @@ def admin_user_delete(user_id):
  
 @app.route("/admin/activity")
 def admin_activity():
+    """Лог на активността: кой е на линия сега и кой кога е влизал."""
     denied = require_role("director")
     if denied:
         return denied
@@ -786,6 +831,7 @@ def admin_activity():
     return render_template("admin_activity.html", online=online, log=log)
 @app.route("/admin/settings", methods=["GET", "POST"])
 def admin_settings():
+    """Администрация → Настройки: име на фирмата и месечна цел за продажби."""
     denied = require_role("director")
     if denied:
         return denied

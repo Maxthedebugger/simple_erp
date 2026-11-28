@@ -1,3 +1,6 @@
+-- Структурата на базата данни: всички таблици и колоните в тях.
+-- init_db() в database.py изпълнява този файл, за да създаде празна база.
+
 CREATE TABLE users (
     id INTEGER PRIMARY KEY,
     username TEXT NOT NULL UNIQUE,

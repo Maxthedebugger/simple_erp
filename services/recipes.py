@@ -1,4 +1,10 @@
+# Рецептите (BOM): кои компоненти и по колко бройки влизат в един продукт.
+# Може да се пише ред по ред или да се зареди цял файл.
+
 def set_bom_item(conn, product_id, component_id, quantity):
+    """Записва колко бройки от един компонент влизат в продукта.
+    Ако бройката е 0, премахва компонента от рецептата.
+    """
     existing = conn.execute(
         "SELECT id FROM bom_items WHERE product_id = ? AND component_id = ?",
         (product_id, component_id)
@@ -11,6 +17,9 @@ def set_bom_item(conn, product_id, component_id, quantity):
         else:
             conn.execute("INSERT INTO bom_items (product_id, component_id, quantity) VALUES (?, ?, ?)", (product_id, component_id, quantity))
 def import_bom(conn, product_id, text):
+    """Чете рецепта от текст (на всеки ред: КОД;БРОЙ;име) и заменя старата рецепта с нея.
+    Ако някой компонент го няма в склада, го създава с количество 0.
+    """
     items = []
     for line_no, line in enumerate(text.splitlines(), start=1):
         line = line.strip()
