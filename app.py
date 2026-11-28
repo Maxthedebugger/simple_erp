@@ -748,12 +748,12 @@ def admin_settings():
     conn = get_db()
     if request.method == "POST":
         try:
-            if "sales_target" in request.form:          # коя от двете форми е изпратена
             set_company_name(conn, request.form["company_name"])
             target_text = request.form["sales_target"].strip()
             if target_text != "":                       # празно поле = не пипаме целта
                 set_sales_target(conn, target_text)
             flash("Настройките са запазени", "success")
+        except ValueError as e:
             flash(str(e))
         conn.close()
         return redirect(url_for("admin_settings"))
