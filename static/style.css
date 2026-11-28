@@ -764,3 +764,15 @@ dialog .row-remove {
     border-top: 1px solid var(--line);
     padding-top: 4px;
 }
+/* --- Филтри над таблицата с продажби --- */
+.filters {
+    display: flex;
+    flex-wrap: wrap;                          /* ако не се побират, минават на нов ред */
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+.filters select,
+.filters input {
+    width: auto;
+}

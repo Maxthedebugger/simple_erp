@@ -29,9 +29,38 @@
  
 
     <h2>Всички продажби</h2>
+    <form method="get" class="filters">
+        Клиент:
+        <select name="customer">
+            <option value="">всички</option>
+            {% for c in customers %}
+            <option value="{{ c.customer }}" {% if c.customer == customer %}selected{% endif %}>{{ c.customer }}</option>
+            {% endfor %}
+        </select>
+        Продукт:
+        <select name="product">
+            <option value="">всички</option>
+            {% for p in products %}
+            <option value="{{ p.code }}" {% if p.code == product %}selected{% endif %}>{{ p.code }}</option>
+            {% endfor %}
+        </select>
+        Статус:
+        <select name="status">
+            <option value="">всички</option>
+            {% for st in ["new", "shipped", "cancelled"] %}
+            <option value="{{ st }}" {% if st == status %}selected{% endif %}>{{ st }}</option>
+            {% endfor %}
+        </select>
+        От: <input type="date" name="date_from" value="{{ date_from }}">
+        До: <input type="date" name="date_to" value="{{ date_to }}">
+        <button type="submit">Покажи</button>
+        <a href="{{ url_for('sales') }}">Изчисти</a>
+    </form>
+    <p class="hint">Намерени: {{ sales|length }}</p>
     <table>
         <tr>
             <th>№</th>
+            <th>Дата</th>
             <th>Клиент</th>
             <th>Продукт</th>
             <th>Брой</th>
@@ -41,6 +70,7 @@
         </tr>
         {% for s in sales %}
         <tr>
+            <td>{{ s.day }}</td>
             <td>{{ s.id }}</td>
             <td>{{ s.customer }}</td>
             <td>{{ s.code }}</td>
