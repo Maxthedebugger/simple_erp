@@ -612,6 +612,9 @@ dialog .row-remove {
     gap: 14px;
     align-items: start;
 }
+@media (min-width: 1201px) {
+    .dash-row.dash-5 { grid-template-columns: 15fr 15fr 20fr 20fr 30fr; }   /* 15 % + 15 % + 20 % + 20 % + 30 % */
+}
 @media (max-width: 1200px) {
     .dash-row { grid-template-columns: repeat(3, 1fr); }   /* по-тесен екран: 3 на ред */
 }
@@ -619,11 +622,22 @@ dialog .row-remove {
     .dash-row { grid-template-columns: 1fr; }             /* телефон: 1 на ред */
 }
 .progress {
-    height: 8px;
+    position: relative;                       /* за да можем да сложим процента отгоре */
+    height: 20px;
     margin: 8px 0 4px;
     background: var(--head);
-    border-radius: 4px;
+    border-radius: 10px;
     overflow: hidden;
+}
+.progress b {
+    position: absolute;
+    inset: 0;                                 /* покрива цялата лента */
+    display: flex;
+    align-items: center;
+    justify-content: center;                  /* процентът е точно в средата */
+    font-size: 12px;
+    color: #fff;
+    text-shadow: 0 0 3px rgba(0, 0, 0, 0.7);  /* сянка, за да се чете и върху синьо, и върху сиво */
 }
 .progress span {
     display: block;

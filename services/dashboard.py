@@ -25,6 +25,7 @@ def get_dashboard(conn):
     d["month_revenue"] = month["revenue"]
     target = conn.execute("SELECT value FROM settings WHERE key = 'monthly_sales_target'").fetchone()
     d["target_percent"] = round(month["revenue"] / target[0] * 100) if target else None
+    d["target"] = target[0] if target else None
 
     # 3) Стойност на готовите продукти в склада: по себестойност и по продажна цена
     products = conn.execute(

@@ -4,7 +4,7 @@
 
 <h1>Добре дошли, {{ session.username }}!</h1>
 
-<div class="dash-row">
+<div class="dash-row{% if role == 'director' %} dash-5{% endif %}">
     {% if role in ["director", "warehouse"] %}
     <div class="tile">
         <small>Компоненти в склада</small>
@@ -19,8 +19,13 @@
         <strong>{{ "%.2f"|format(d.month_revenue) }} €</strong>
         <p>{{ d.month_sales }} изпратени продажби</p>
         {% if d.target_percent is not none %}
-        <div class="progress"><span style="width: {{ [d.target_percent, 100]|min }}%"></span></div>
-        <p>{{ d.target_percent }} % от месечната цел</p>
+        <div class="progress">
+            <span style="width: {{ [d.target_percent, 100]|min }}%"></span>
+            <b>{{ d.target_percent }} %</b>
+        </div>
+        <p>от целта {{ "%.0f"|format(d.target) }} €</p>
+        {% else %}
+        <p class="hint">Задай месечна цел в Администрация → Настройки</p>
         {% endif %}
     </div>
     {% endif %}
