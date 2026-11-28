@@ -851,5 +851,6 @@ def admin_settings():
     target = get_sales_target(conn)
     conn.close()
     return render_template("admin_settings.html", name=name, target=target)
+
 if __name__ == "__main__":
     app.run(debug=True)

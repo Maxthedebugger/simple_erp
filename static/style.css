@@ -780,13 +780,18 @@ dialog .row-remove {
 }
 /* --- Логото на страницата за вход --- */
 .login-logo {
-    background: #1e3a5f;                      /* тъмен фон, защото „simple“ е с бели букви */
-    border-radius: 10px;
-    padding: 16px 20px;
-    margin-bottom: 20px;
+    margin-bottom: 20px;                      /* без собствен фон: вижда се фонът на картата */
 }
 .login-logo img {
-    display: block;
     width: 100%;                              /* логото заема цялата ширина на картата */
     height: auto;                             /* височината се смята сама, без да се разкривява */
+}
+.logo-for-dark {
+    display: none;                            /* при светла тема: логото с тъмни букви */
+}
+[data-theme="dark"] .logo-for-light {
+    display: none;                            /* при тъмна тема: скриваме тъмното лого... */
+}
+[data-theme="dark"] .logo-for-dark {
+    display: block;                           /* ...и показваме логото с бели букви */
 }
