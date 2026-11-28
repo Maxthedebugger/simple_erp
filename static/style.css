@@ -610,7 +610,7 @@ dialog .row-remove {
     display: grid;
     grid-template-columns: repeat(5, 1fr);   /* 5 равни колони */
     gap: 14px;
-    align-items: start;
+    align-items: stretch;                     /* всички прозорци стават високи колкото най-високия */
 }
 @media (min-width: 1201px) {
     .dash-row.dash-5 { grid-template-columns: 15fr 15fr 20fr 20fr 30fr; }   /* 15 % + 15 % + 20 % + 20 % + 30 % */
