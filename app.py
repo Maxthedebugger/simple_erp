@@ -171,6 +171,8 @@ def movements():
         view = "components"
     code = request.args.get("code", "")
     reason = request.args.get("reason", "")
+    date_from = request.args.get("date_from", "")   # от дата (ГГГГ-ММ-ДД)
+    date_to = request.args.get("date_to", "")       # до дата
     per_page = request.args.get("per_page", 25, type=int)
     if per_page not in (25, 50, 100):
         per_page = 25
@@ -199,6 +201,18 @@ def movements():
     if reason:
         sql += " AND m.reason = ?"
         params.append(reason)
+    if date_from and not date_to:
+        date_to = date_from                # само една дата = само този ден
+    if date_to and not date_from:
+        date_from = date_to
+    if date_from and date_to and date_from > date_to:
+        date_from, date_to = date_to, date_from   # обърнати дати: разменяме ги
+    if date_from:
+        sql += " AND date(m.created_at) >= ?"
+        params.append(date_from)
+    if date_to:
+        sql += " AND date(m.created_at) <= ?"
+        params.append(date_to)
 
     conn = get_db()
     total = conn.execute("SELECT COUNT(*) FROM (" + sql + ")", params).fetchone()[0]
@@ -211,7 +225,8 @@ def movements():
     reasons = conn.execute(reasons_sql).fetchall()
     conn.close()
     return render_template("movements.html", view=view, rows=rows, codes=codes, reasons=reasons,
-                           code=code, reason=reason, page=page, pages=pages, per_page=per_page, total=total)
+                           code=code, reason=reason, page=page, pages=pages, per_page=per_page, total=total,
+                           date_from=date_from, date_to=date_to)
 
 @app.route("/correction", methods=["GET", "POST"])
 def correction():

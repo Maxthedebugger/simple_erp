@@ -86,7 +86,7 @@ const TO_EN = {
     "Компонент:": "Component:", "Промяна (бр.):": "Change (pcs):",
     "Запиши корекцията": "Save correction", "Премахни": "Remove",
     // движения
-    "Дневник на движенията": "Movement log", "Причина:": "Reason:", "По:": "Per page:",
+    "Дневник на движенията": "Movement log", "Причина:": "Reason:", "По:": "Per page:", "От:": "From:", "До:": "To:",
     "Доставка": "Delivery", "Изпращане": "Shipment",
     // продукти
     "Всички продукти": "All products", "+ Нов продукт": "+ New product", "Нов продукт": "New product",
