@@ -408,15 +408,43 @@ def orders():
         flash("Поръчката за производство е създадена", "success")
         conn.close()
         return redirect(url_for("orders"))
-    rows = conn.execute("""
+    # --- Филтри (идват от адреса, напр. /orders?status=new&product=TX-HUM1) ---
+    product = request.args.get("product", "")
+    status = request.args.get("status", "")
+    due_from = request.args.get("due_from", "")
+    due_to = request.args.get("due_to", "")
+    if due_from and not due_to:
+        due_to = due_from                         # само една дата = само този ден
+    if due_to and not due_from:
+        due_from = due_to
+    if due_from and due_to and due_from > due_to:
+        due_from, due_to = due_to, due_from       # обърнати дати: разменяме ги
+
+    sql = """
         SELECT o.id, p.code, o.quantity, o.due_date, o.status
         FROM orders o
         JOIN products p ON o.product_id = p.id
-        ORDER BY o.id DESC
-    """).fetchall()
+        WHERE 1 = 1"""
+    params = []
+    if product:
+        sql += " AND p.code = ?"
+        params.append(product)
+    if status:
+        sql += " AND o.status = ?"
+        params.append(status)
+    if due_from:
+        sql += " AND o.due_date >= ?"             # поръчките без срок не влизат
+        params.append(due_from)
+    if due_to:
+        sql += " AND o.due_date <= ?"
+        params.append(due_to)
+    sql += " ORDER BY o.id DESC"
+    rows = conn.execute(sql, params).fetchall()
+
     products = conn.execute("SELECT id, code, name FROM products WHERE active = 1 ORDER BY code").fetchall()
     conn.close()
-    return render_template("orders.html", orders=rows, products=products)
+    return render_template("orders.html", orders=rows, products=products,
+                           product=product, status=status, due_from=due_from, due_to=due_to)
 
 @app.route("/orders/<int:order_id>/start", methods=["POST"])
 def order_start(order_id):

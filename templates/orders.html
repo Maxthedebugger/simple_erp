@@ -31,6 +31,28 @@
 
     
 <h2>Всички поръчки</h2>
+
+    <form method="get" class="filters">
+        Продукт:
+        <select name="product">
+            <option value="">всички</option>
+            {% for p in products %}
+            <option value="{{ p.code }}" {% if p.code == product %}selected{% endif %}>{{ p.code }}</option>
+            {% endfor %}
+        </select>
+        Статус:
+        <select name="status">
+            <option value="">всички</option>
+            {% for st in ["new", "in_production", "done", "cancelled"] %}
+            <option value="{{ st }}" {% if st == status %}selected{% endif %}>{{ st }}</option>
+            {% endfor %}
+        </select>
+        Срок от: <input type="date" name="due_from" value="{{ due_from }}">
+        до: <input type="date" name="due_to" value="{{ due_to }}">
+        <button type="submit">Покажи</button>
+        <a href="{{ url_for('orders') }}">Изчисти</a>
+    </form>
+    <p class="hint">Намерени: {{ orders|length }}</p>
     
 <table>
         

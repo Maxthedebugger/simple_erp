@@ -121,6 +121,7 @@ const TO_EN = {
     "Всички продажби": "All sales", "+ Нова продажба": "+ New sale", "Нова продажба": "New sale",
     "Клиент:": "Customer:", "Създай продажба": "Create sale", "Изпрати": "Ship",
     "Статус:": "Status:",
+    "Срок от:": "Due from:", "до:": "to:",
     // процеси, отчет, прогноза
     "Процеси и часови ставки": "Processes and hourly rates",
     "Смяна на часовата ставка": "Change hourly rate", "Нова ставка (€ на час):": "New rate (€ per hour):",
