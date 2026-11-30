@@ -1,4 +1,4 @@
-{# Администрация → Настройки: име на фирмата и месечна цел за продажби. #}
+{# Администрация → Настройки: име на фирмата, месечна цел за продажби и режийни разходи. #}
 {% extends "base.html" %}
 {% block title %}Настройки · {{ company_name }}{% endblock %}
 {% block content %}
@@ -12,6 +12,44 @@
         <label for="sales_target">Месечна цел за продажби (€)</label>
         <input type="text" id="sales_target" name="sales_target" inputmode="decimal" placeholder="напр. 5000" value="{{ '%.2f'|format(target) if target else '' }}">
         <p class="hint">На таблото ще виждаме колко процента сме изпълнили.</p>
+
+        {# --- Режийни разходи: суми за миналата година в € --- #}
+        <h2>Режийни разходи</h2>
+        <p class="hint">Въведи разходите за миналата година в €. От тях програмата смята процента режийни, който се добавя към себестойността на всеки продукт.</p>
+
+        <h3>Преки разходи</h3>
+        <div class="cost-grid">
+            {% for key, label in direct_fields %}
+            <div>
+                <label for="{{ key }}">{{ label }}</label>
+                <input type="text" id="{{ key }}" name="{{ key }}" inputmode="decimal" placeholder="0"
+                       value="{{ '%.2f'|format(oh.amounts[key]) if oh.amounts[key] is not none else '' }}">
+            </div>
+            {% endfor %}
+        </div>
+
+        <h3>Режийни (непреки) разходи</h3>
+        <div class="cost-grid">
+            {% for key, label in overhead_fields %}
+            <div>
+                <label for="{{ key }}">{{ label }}</label>
+                <input type="text" id="{{ key }}" name="{{ key }}" inputmode="decimal" placeholder="0"
+                       value="{{ '%.2f'|format(oh.amounts[key]) if oh.amounts[key] is not none else '' }}">
+            </div>
+            {% endfor %}
+        </div>
+
+        {# --- Резултатът: общите суми и процентът --- #}
+        <div class="overhead-result">
+            <div><span>Преки разходи</span><b>{{ '%.2f'|format(oh.direct) }} €</b></div>
+            <div><span>Режийни</span><b>{{ '%.2f'|format(oh.overhead) }} €</b></div>
+            <div class="oh-percent"><span>Процент режийни</span><b>{{ '%.2f'|format(oh.percent) }} %</b></div>
+            {% if oh.direct == 0 %}
+            <p class="hint">Още няма въведени разходи, затова се ползва стандартният процент.</p>
+            {% else %}
+            <p class="hint">Режийни / преки разходи × 100. С този процент се смята себестойността.</p>
+            {% endif %}
+        </div>
 
         <button type="submit">Запази</button>
     </form>

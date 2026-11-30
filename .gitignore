@@ -219,3 +219,5 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 *.db
+# Папка само за учене (обяснени копия на кода), не се качва в GitHub
+study/

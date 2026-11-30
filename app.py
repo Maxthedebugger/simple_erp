@@ -16,7 +16,7 @@ from services.sales import ship_sale, cancel_sale
 from services.products import add_product, remove_product
 from services.dashboard import get_dashboard, sales_by_month
 from services.users import ROLES, create_user, set_password, set_role, delete_user, bg_time
-from services.settings import get_company_name, set_company_name, get_sales_target, set_sales_target
+from services.settings import get_company_name, set_company_name, get_sales_target, set_sales_target, get_overhead_info, set_overhead_costs, DIRECT_FIELDS, OVERHEAD_FIELDS
 
 
 app = Flask(__name__)
@@ -859,7 +859,7 @@ def admin_activity():
     return render_template("admin_activity.html", online=online, log=log)
 @app.route("/admin/settings", methods=["GET", "POST"])
 def admin_settings():
-    """Администрация → Настройки: име на фирмата и месечна цел за продажби."""
+    """Администрация → Настройки: име на фирмата, месечна цел и режийни разходи."""
     denied = require_role("director")
     if denied:
         return denied
@@ -870,15 +870,20 @@ def admin_settings():
             target_text = request.form["sales_target"].strip()
             if target_text != "":                       # празно поле = не пипаме целта
                 set_sales_target(conn, target_text)
-            flash("Настройките са запазени", "success")
+            percent = set_overhead_costs(conn, request.form)
+            if percent is None:
+                flash("Настройките са запазени", "success")
+            else:
+                flash(f"Настройките са запазени. Новият процент режийни е {percent:.2f} %", "success")
         except ValueError as e:
             flash(str(e))
         conn.close()
         return redirect(url_for("admin_settings"))
     name = get_company_name(conn)
     target = get_sales_target(conn)
+    oh = get_overhead_info(conn)
     conn.close()
-    return render_template("admin_settings.html", name=name, target=target)
-
+    return render_template("admin_settings.html", name=name, target=target, oh=oh,
+                           direct_fields=DIRECT_FIELDS, overhead_fields=OVERHEAD_FIELDS)
 if __name__ == "__main__":
     app.run(debug=True)

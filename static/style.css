@@ -795,3 +795,45 @@ dialog .row-remove {
 [data-theme="dark"] .logo-for-dark {
     display: block;                           /* ...и показваме логото с бели букви */
 }
+/* --- Настройки: режийни разходи --- */
+.settings-card {
+    max-width: 520px;             /* по-широка карта, за да се съберат по 2 полета на ред */
+    margin-bottom: 90px;          /* място отдолу, за да не се скрие нищо под бутона „Запази“ */
+}
+.settings-card h2 {
+    margin: 24px 0 4px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);  /* линия, която отделя новата част */
+    font-size: 18px;
+}
+.settings-card h3 {
+    margin: 16px 0 0;
+    font-size: 15px;
+    color: var(--soft);
+}
+.cost-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;     /* 2 полета на ред */
+    gap: 0 14px;
+}
+.overhead-result {
+    margin-top: 18px;
+    padding: 12px 14px;
+    background: var(--head);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+.overhead-result div {
+    display: flex;
+    justify-content: space-between;     /* името вляво, сумата вдясно */
+    padding: 3px 0;
+}
+.overhead-result .oh-percent {
+    margin-top: 6px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+    font-size: 18px;
+}
+.overhead-result .oh-percent b {
+    color: var(--blue);
+}

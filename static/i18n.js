@@ -121,6 +121,14 @@ const TO_EN = {
     "Всички продажби": "All sales", "+ Нова продажба": "+ New sale", "Нова продажба": "New sale",
     "Клиент:": "Customer:", "Създай продажба": "Create sale", "Изпрати": "Ship",
     "Статус:": "Status:",
+    "Режийни разходи": "Overhead costs", "Преки разходи": "Direct costs", "Режийни (непреки) разходи": "Overhead (indirect) costs",
+    "Заплати в производството": "Production wages", "Ток": "Electricity", "Вода": "Water", "Наем": "Rent",
+    "Други режийни": "Other overhead", "Процент режийни": "Overhead percentage",
+    "Въведи разходите за миналата година в €. От тях програмата смята процента режийни, който се добавя към себестойността на всеки продукт.":
+        "Enter last year's costs in €. From them the program calculates the overhead percentage added to the cost of every product.",
+    "Още няма въведени разходи, затова се ползва стандартният процент.": "No costs entered yet, so the default percentage is used.",
+    "Режийни / преки разходи × 100. С този процент се смята себестойността.": "Overhead / direct costs × 100. This percentage is used to calculate the cost price.",
+    "Преките разходи трябва да са повече от 0, иначе не можем да сметнем процента": "Direct costs must be greater than 0, otherwise we cannot calculate the percentage",
     "Срок от:": "Due from:", "до:": "to:",
     // процеси, отчет, прогноза
     "Процеси и часови ставки": "Processes and hourly rates",
@@ -202,6 +210,9 @@ const TO_EN = {
 // $1, $2 ... са частите в скобите. Функцията t() превежда и тях (например име на компонент).
 const PATTERNS = [
     [/^Намерени: (\d+)$/, m => "Found: " + m[1]],
+    [/^Настройките са запазени\. Новият процент режийни е ([\d.]+) %$/, m => "Settings saved. The new overhead percentage is " + m[1] + " %"],
+    [/^„(.+)“ трябва да е число, например 12000$/, m => "“" + t(m[1]) + "” must be a number, e.g. 12000"],
+    [/^„(.+)“ не може да е отрицателно число$/, m => "“" + t(m[1]) + "” cannot be a negative number"],
     [/^(-?\d+) бр\.$/, m => m[1] + " pcs"],
     [/^(\d+) дни$/, m => m[1] + " days"],
     [/^(.+) \((\d+) дни\)$/, m => m[1] + " (" + m[2] + " days)"],
