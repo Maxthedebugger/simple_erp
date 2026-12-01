@@ -61,6 +61,8 @@ def index():
 @app.route("/login", methods=["GET", "POST"])
 def login():
     """Страницата за вход. Проверява името и паролата и записва входа в лога."""
+    if "username" in session:                  # вече е влязъл: входът не му трябва
+        return redirect(url_for("index"))
     error = None
     if request.method == "POST":
         username = request.form["username"]
@@ -104,6 +106,13 @@ def update_last_seen():
                 (session["log_id"],)
             )
         conn.close()
+@app.after_request
+def no_cache(response):
+    """Казва на браузъра да не пази страниците в паметта си.
+    Така стрелката „Назад“ пита сървъра наново, а той проверява дали си влязъл.
+    """
+    response.headers["Cache-Control"] = "no-store"
+    return response
  
 @app.route("/logout")
 def logout():
